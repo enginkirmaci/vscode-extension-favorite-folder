@@ -2,7 +2,7 @@
   "name": "quick-folders",
   "displayName": "Quick Folders",
   "description": "A Visual Studio Code extension to manage and quickly access your favorite folders. This extension allows users to bookmark frequently used directories, providing easy navigation and quick opening of folders directly from the VS Code interface. Features include adding, removing, and listing favorite folders, as well as integration with the command palette for seamless workflow enhancement.",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "publisher": "enginkirmaci",
   "icon": "images/logo.png",
   "engines": {
@@ -40,6 +40,16 @@
           "type": "boolean",
           "default": true,
           "description": "Automatically expand the first root folder in the Quick Folders view"
+        },
+        "quickFolders.sortBy": {
+          "type": "string",
+          "enum": [
+            "manual",
+            "alphabetical",
+            "lastModified"
+          ],
+          "default": "manual",
+          "description": "Sort order for the favorite folders. 'manual' preserves drag-and-drop order. 'alphabetical' sorts by name (A-Z). 'lastModified' sorts by the most recent modification date (newest first)."
         }
       }
     },
@@ -49,6 +59,17 @@
         "title": "Add Quick Folder",
         "shortTitle": "Add Folder",
         "icon": "$(plus)"
+      },
+      {
+        "command": "favorite-folders.createVirtualFolder",
+        "title": "Create Virtual Folder",
+        "shortTitle": "New Folder",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "favorite-folders.sort",
+        "title": "Sort Folders",
+        "icon": "$(sort-precedence)"
       },
       {
         "command": "favorite-folders.removeFolder",
@@ -69,6 +90,31 @@
         "command": "favorite-folders.showContextMenu",
         "title": "More Actions",
         "icon": "$(ellipsis)"
+      },
+      {
+        "command": "favorite-folders.revealInExplorer",
+        "title": "Reveal in Explorer",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "favorite-folders.openInTerminal",
+        "title": "Open in Integrated Terminal",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "favorite-folders.findInFolder",
+        "title": "Find in Folder",
+        "icon": "$(search)"
+      },
+      {
+        "command": "favorite-folders.copyPath",
+        "title": "Copy Path",
+        "icon": "$(clippy)"
+      },
+      {
+        "command": "favorite-folders.copyRelativePath",
+        "title": "Copy Relative Path",
+        "icon": "$(clippy)"
       }
     ],
     "menus": {
@@ -82,26 +128,71 @@
       "view/item/context": [
         {
           "command": "favorite-folders.openFolder",
-          "when": "view == favoriteFolderView && (viewItem == favoriteFolder || viewItem == favoriteFolderChild)",
+          "when": "view == favoriteFolderView && (viewItem == favoriteFolder || viewItem == favoriteFolderChildFolder || viewItem == favoriteFolderChildFile)",
+          "group": "inline"
+        },
+        {
+          "command": "favorite-folders.createVirtualFolder",
+          "when": "view == favoriteFolderView && viewItem == virtualFolder",
           "group": "inline"
         },
         {
           "command": "favorite-folders.removeFolder",
-          "when": "view == favoriteFolderView && viewItem == favoriteFolder && viewItem != favoriteFolderChild",
-          "group": "navigation@2"
-        },
-        {
-          "command": "favorite-folders.openFolder",
-          "when": "view == favoriteFolderView && (viewItem == favoriteFolder || viewItem == favoriteFolderChild)",
+          "when": "view == favoriteFolderView && (viewItem == favoriteFolder || viewItem == virtualFolder)",
           "group": "navigation@1"
         },
         {
+          "command": "favorite-folders.openFolder",
+          "when": "view == favoriteFolderView && (viewItem == favoriteFolder || viewItem == favoriteFolderChildFolder || viewItem == favoriteFolderChildFile)",
+          "group": "navigation@2"
+        },
+        {
+          "command": "favorite-folders.createVirtualFolder",
+          "when": "view == favoriteFolderView && viewItem == virtualFolder",
+          "group": "navigation@3"
+        },
+        {
+          "command": "favorite-folders.revealInExplorer",
+          "when": "view == favoriteFolderView && (viewItem == favoriteFolder || viewItem == favoriteFolderChildFolder || viewItem == favoriteFolderChildFile)",
+          "group": "navigation@4"
+        },
+        {
+          "command": "favorite-folders.openInTerminal",
+          "when": "view == favoriteFolderView && (viewItem == favoriteFolder || viewItem == favoriteFolderChildFolder)",
+          "group": "navigation@5"
+        },
+        {
+          "command": "favorite-folders.findInFolder",
+          "when": "view == favoriteFolderView && (viewItem == favoriteFolder || viewItem == favoriteFolderChildFolder)",
+          "group": "navigation@6"
+        },
+        {
+          "command": "favorite-folders.copyPath",
+          "when": "view == favoriteFolderView && (viewItem == favoriteFolder || viewItem == favoriteFolderChildFolder || viewItem == favoriteFolderChildFile)",
+          "group": "1_cutcopypaste"
+        },
+        {
+          "command": "favorite-folders.copyRelativePath",
+          "when": "view == favoriteFolderView && (viewItem == favoriteFolder || viewItem == favoriteFolderChildFolder || viewItem == favoriteFolderChildFile)",
+          "group": "1_cutcopypaste"
+        },
+        {
           "command": "favorite-folders.showContextMenu",
-          "when": "view == favoriteFolderView && (viewItem == favoriteFolder || viewItem == favoriteFolderChild)",
+          "when": "view == favoriteFolderView",
           "group": "inline@99"
         }
       ],
       "view/title": [
+        {
+          "command": "favorite-folders.createVirtualFolder",
+          "when": "view == favoriteFolderView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "favorite-folders.sort",
+          "when": "view == favoriteFolderView",
+          "group": "navigation@2"
+        },
         {
           "command": "favorite-folders.refresh",
           "when": "view == favoriteFolderView",
